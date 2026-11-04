@@ -1,10 +1,15 @@
 document.getElementById("year").textContent = new Date().getFullYear();
 
 const navbar = document.getElementById("navbar");
+const toTop = document.getElementById("toTop");
+
 window.addEventListener("scroll", () => {
   navbar.classList.toggle("scrolled", window.scrollY > 40);
-
   toTop.classList.toggle("visible", window.scrollY > 500);
+});
+
+toTop.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
 const hamburger = document.getElementById("hamburger");
@@ -18,16 +23,74 @@ navLinks.querySelectorAll("a").forEach((link) => {
   link.addEventListener("click", () => navLinks.classList.remove("open"));
 });
 
-const toTop = document.getElementById("toTop");
-toTop.addEventListener("click", () => {
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
+/*
+  Conector discreto de promoção.
+  Identifica experiências consecutivas da mesma empresa
+  e cria uma conexão visual minimalista.
+*/
+
+const expList = document.getElementById("expList");
+
+if (expList) {
+  const cards = Array.from(expList.querySelectorAll(".exp-card"));
+
+  const normalize = (value) =>
+    (value || "").trim().toLowerCase();
+
+  cards.forEach((card, i) => {
+    const older = cards[i + 1];
+
+    if (!older) return;
+
+    const company = normalize(card.dataset.company);
+
+    if (!company || company !== normalize(older.dataset.company)) {
+      return;
+    }
+
+    const roleNow = card.querySelector("h3").textContent.trim();
+    const roleBefore = older.querySelector("h3").textContent.trim();
+
+    const link = document.createElement("div");
+
+    link.className = "promo-link";
+
+    link.setAttribute("role", "note");
+
+    link.setAttribute(
+      "aria-label",
+      "Promoção de " + roleBefore + " para " + roleNow
+    );
+
+    const connector = document.createElement("span");
+
+    connector.className = "promo-connector";
+
+    connector.setAttribute("aria-hidden", "true");
+
+    const label = document.createElement("span");
+
+    label.className = "promo-label";
+
+    label.textContent =
+      "Promovido de " + roleBefore + " para " + roleNow;
+
+    link.append(connector, label);
+
+    card.after(link);
+  });
+}
+
+/*
+  Animação de entrada dos elementos.
+*/
 
 const observer = new IntersectionObserver(
   (entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
         entry.target.classList.add("visible");
+
         observer.unobserve(entry.target);
       }
     });
@@ -35,4 +98,6 @@ const observer = new IntersectionObserver(
   { threshold: 0.12 }
 );
 
-document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+document.querySelectorAll(".reveal").forEach((el) => {
+  observer.observe(el);
+});
