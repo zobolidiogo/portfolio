@@ -101,3 +101,43 @@ const observer = new IntersectionObserver(
 document.querySelectorAll(".reveal").forEach((el) => {
   observer.observe(el);
 });
+
+/*
+  Modal de visualização de diplomas/documentos em PNG.
+*/
+
+const docModal = document.getElementById("docModal");
+const docModalImage = document.getElementById("docModalImage");
+const docModalTitle = document.getElementById("docModalTitle");
+
+if (docModal && docModalImage) {
+  const openDocModal = (src, title) => {
+    docModalTitle.textContent = title || "Documento";
+    docModalImage.src = src;
+    docModalImage.alt = title || "Visualização do documento";
+    docModal.hidden = false;
+    document.body.style.overflow = "hidden";
+  };
+
+  const closeDocModal = () => {
+    docModal.hidden = true;
+    docModalImage.src = "";
+    document.body.style.overflow = "";
+  };
+
+  document.querySelectorAll("[data-doc]").forEach((trigger) => {
+    trigger.addEventListener("click", () => {
+      openDocModal(trigger.dataset.doc, trigger.dataset.docTitle);
+    });
+  });
+
+  docModal.querySelectorAll("[data-close-modal]").forEach((closer) => {
+    closer.addEventListener("click", closeDocModal);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !docModal.hidden) {
+      closeDocModal();
+    }
+  });
+}
